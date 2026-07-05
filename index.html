@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omnistage - Accompagnement de stage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <div id="authScreen" class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">📓 Omnistage</h1>
+            <p class="text-gray-500 mb-6">Votre accompagnateur de stage intelligent</p>
+            <div id="authMessage" class="hidden p-3 rounded-lg mb-4 text-sm"></div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input id="email" type="email" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500" placeholder="votre@email.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
+                    <input id="password" type="password" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500" placeholder="••••••••">
+                </div>
+                <button onclick="login()" class="w-full bg-blue-600 text-white py-2.5 rounded-lg hover:bg-blue-700 transition font-medium">Se connecter</button>
+                <button onclick="signup()" class="w-full bg-white text-blue-600 py-2.5 rounded-lg border border-blue-200 hover:bg-blue-50 transition font-medium">Créer un compte</button>
+            </div>
+            <p class="text-xs text-gray-400 mt-4 text-center">Version démo - Les données sont stockées dans votre navigateur</p>
+        </div>
+    </div>
+
+    <div id="appScreen" class="hidden min-h-screen">
+        <header class="bg-white shadow-sm border-b">
+            <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+                <h1 class="text-xl font-bold text-gray-800">📓 Omnistage</h1>
+                <div class="flex items-center gap-4">
+                    <span id="userEmail" class="text-sm text-gray-500"></span>
+                    <button onclick="logout()" class="text-sm text-red-500 hover:text-red-700">Déconnexion</button>
+                </div>
+            </div>
+        </header>
+        <nav class="bg-white border-b">
+            <div class="max-w-6xl mx-auto px-4 flex gap-1">
+                <button onclick="showTab('onboarding')" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-blue-600 text-blue-600" data-tab="onboarding">📋 Profil de stage</button>
+                <button onclick="showTab('journal')" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="journal">📝 Journal</button>
+                <button onclick="showTab('competences')" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="competences">🎯 Compétences</button>
+                <button onclick="showTab('rapport')" class="tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="rapport">📄 Rapport</button>
+            </div>
+        </nav>
+        <main class="max-w-6xl mx-auto px-4 py-8">
+            <div id="tab-onboarding" class="tab-content">
+                <div class="bg-white rounded-xl shadow p-6">
+                    <h2 class="text-lg font-semibold mb-4">Configuration de votre stage</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Entreprise</label><input id="company" class="w-full border rounded-lg px-3 py-2" placeholder="Nom de l'entreprise"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Secteur d'activité</label><input id="sector" class="w-full border rounded-lg px-3 py-2" placeholder="Ex: Finance, Marketing..."></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Poste occupé</label><input id="position" class="w-full border rounded-lg px-3 py-2" placeholder="Ex: Assistant marketing"></div>
+                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Durée du stage</label><div class="flex gap-2"><input id="startDate" type="date" class="w-1/2 border rounded-lg px-3 py-2"><input id="endDate" type="date" class="w-1/2 border rounded-lg px-3 py-2"></div></div>
+                    </div>
+                    <div class="mt-4"><label class="block text-sm font-medium text-gray-700 mb-1">Objectifs du stage</label><textarea id="objectives" rows="4" class="w-full border rounded-lg px-3 py-2" placeholder="Décrivez vos objectifs..."></textarea></div>
+                    <button onclick="saveProfile()" class="mt-4 bg-green-600 text-white px-6 py-2.5 rounded-lg hover:bg-green-700 transition font-medium">💾 Enregistrer le profil</button>
+                </div>
+            </div>
+            <div id="tab-journal" class="tab-content hidden">
+                <div class="bg-white rounded-xl shadow p-6 mb-6">
+                    <h2 class="text-lg font-semibold mb-4">✍️ Qu'avez-vous fait aujourd'hui ?</h2>
+                    <textarea id="dailyLog" rows="5" class="w-full border rounded-lg px-3 py-2" placeholder="Décrivez vos tâches du jour..."></textarea>
+                    <button onclick="analyzeDay()" id="analyzeBtn" class="mt-4 bg-blue-600 text-white px-6 py-2.5 rounded-lg hover:bg-blue-700 transition font-medium">✨ Analyser ma journée</button>
+                    <div id="analysisResult" class="hidden mt-6 border-t pt-6">
+                        <div class="mb-4"><h3 class="font-semibold text-blue-800 mb-2">💡 Questions pour votre tuteur</h3><div id="questionsList" class="space-y-2"></div></div>
+                        <div><h3 class="font-semibold text-green-800 mb-2">🏷️ Compétences détectées</h3><div id="skillsList" class="flex flex-wrap gap-2"></div></div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow p-6"><h2 class="text-lg font-semibold mb-4">📋 Historique</h2><div id="historyList" class="space-y-3"></div></div>
+            </div>
+            <div id="tab-competences" class="tab-content hidden">
+                <div class="bg-white rounded-xl shadow p-6"><h2 class="text-lg font-semibold mb-4">🎯 Cartographie des compétences</h2><div id="allSkills" class="space-y-3"></div><p id="noSkills" class="text-gray-400">Aucune compétence détectée pour le moment.</p></div>
+            </div>
+            <div id="tab-rapport" class="tab-content hidden">
+                <div class="bg-white rounded-xl shadow p-6"><h2 class="text-lg font-semibold mb-4">📄 Génération du rapport de stage</h2><p class="text-gray-500 mb-4">Votre rapport est généré automatiquement.</p><button onclick="generateReport()" class="bg-purple-600 text-white px-6 py-2.5 rounded-lg hover:bg-purple-700 transition font-medium">🚀 Générer mon rapport</button><div id="reportContent" class="mt-6 hidden p-4 bg-gray-50 rounded-lg"></div><button id="downloadBtn" onclick="downloadReport()" class="hidden mt-4 bg-green-600 text-white px-6 py-2.5 rounded-lg hover:bg-green-700 transition font-medium">📥 Télécharger</button></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentUser = JSON.parse(localStorage.getItem('omnistage_user') || 'null');
+        let stageProfile = JSON.parse(localStorage.getItem('omnistage_profile') || 'null');
+        let dailyLogs = JSON.parse(localStorage.getItem('omnistage_logs') || '[]');
+
+        function showMessage(text, type) {
+            const msg = document.getElementById('authMessage');
+            msg.textContent = text;
+            msg.className = `p-3 rounded-lg mb-4 text-sm ${type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`;
+            msg.classList.remove('hidden');
+        }
+
+        function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            if (!email || !password) return showMessage('Veuillez remplir tous les champs', 'error');
+            const users = JSON.parse(localStorage.getItem('omnistage_users') || '{}');
+            if (users[email] && users[email] === password) { currentUser = { email }; localStorage.setItem('omnistage_user', JSON.stringify(currentUser)); showApp(); }
+            else { showMessage('Email ou mot de passe incorrect', 'error'); }
+        }
+
+        function signup() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            if (!email || !password) return showMessage('Veuillez remplir tous les champs', 'error');
+            const users = JSON.parse(localStorage.getItem('omnistage_users') || '{}');
+            if (users[email]) return showMessage('Cet email est déjà utilisé', 'error');
+            users[email] = password;
+            localStorage.setItem('omnistage_users', JSON.stringify(users));
+            currentUser = { email };
+            localStorage.setItem('omnistage_user', JSON.stringify(currentUser));
+            showMessage('Compte créé avec succès !', 'success');
+            setTimeout(showApp, 500);
+        }
+
+        function logout() { currentUser = null; localStorage.removeItem('omnistage_user'); document.getElementById('authScreen').classList.remove('hidden'); document.getElementById('appScreen').classList.add('hidden'); }
+
+        function showApp() {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('appScreen').classList.remove('hidden');
+            document.getElementById('userEmail').textContent = currentUser.email;
+            if (stageProfile) { document.getElementById('company').value = stageProfile.company || ''; document.getElementById('sector').value = stageProfile.sector || ''; document.getElementById('position').value = stageProfile.position || ''; document.getElementById('startDate').value = stageProfile.startDate || ''; document.getElementById('endDate').value = stageProfile.endDate || ''; document.getElementById('objectives').value = stageProfile.objectives || ''; }
+            loadHistory(); loadSkills(); showTab('onboarding');
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => { el.classList.remove('border-blue-600', 'text-blue-600'); el.classList.add('border-transparent', 'text-gray-500'); });
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('border-blue-600', 'text-blue-600');
+            document.querySelector(`[data-tab="${tabName}"]`).classList.remove('border-transparent', 'text-gray-500');
+            if (tabName === 'competences') loadSkills();
+            if (tabName === 'journal') loadHistory();
+        }
+
+        function saveProfile() {
+            stageProfile = { company: document.getElementById('company').value, sector: document.getElementById('sector').value, position: document.getElementById('position').value, startDate: document.getElementById('startDate').value, endDate: document.getElementById('endDate').value, objectives: document.getElementById('objectives').value };
+            localStorage.setItem('omnistage_profile', JSON.stringify(stageProfile));
+            alert('✅ Profil de stage enregistré !');
+        }
+
+        function analyzeDay() {
+            const content = document.getElementById('dailyLog').value.trim();
+            if (!content) return alert('Veuillez décrire votre journée.');
+            const btn = document.getElementById('analyzeBtn'); btn.disabled = true; btn.textContent = '⏳ Analyse en cours...';
+            setTimeout(() => {
+                const keywords = content.toLowerCase(); const questions = []; const skillMap = { 'excel': 'Excel', 'tableau': 'Analyse de données', 'powerpoint': 'Présentation', 'réunion': 'Communication', 'client': 'Relation client', 'projet': 'Gestion de projet', 'code': 'Programmation', 'comptabilité': 'Comptabilité', 'marketing': 'Marketing', 'anglais': 'Anglais professionnel', 'analyse': 'Analyse', 'budget': 'Gestion budgétaire' };
+                if (keywords.includes('réunion') || keywords.includes('equipe')) questions.push('Comment priorisez-vous les tâches quand plusieurs projets sont en cours ?');
+                if (keywords.includes('client')) questions.push('Quelle est la stratégie pour fidéliser les clients sur le long terme ?');
+                if (keywords.includes('excel') || keywords.includes('données')) questions.push('Comment ces données influencent-elles les décisions stratégiques ?');
+                if (questions.length < 3) { questions.push('Comment cette tâche s\'inscrit-elle dans les objectifs du service ?'); questions.push('Quels conseils donneriez-vous à un débutant sur cette mission ?'); }
+                const found = new Set(); for (const [key, value] of Object.entries(skillMap)) { if (keywords.includes(key)) found.add(value); } if (found.size === 0) found.add('Autonomie');
+                const logEntry = { date: new Date().toISOString(), content, questions: questions.slice(0, 3), skills: Array.from(found) };
+                dailyLogs.push(logEntry); localStorage.setItem('omnistage_logs', JSON.stringify(dailyLogs));
+                document.getElementById('analysisResult').classList.remove('hidden');
+                document.getElementById('questionsList').innerHTML = questions.slice(0, 3).map(q => `<div class="bg-blue-50 text-blue-800 p-3 rounded-lg">❓ ${q}</div>`).join('');
+                document.getElementById('skillsList').innerHTML = Array.from(found).map(s => `<span class="bg-green-100 text-green-800 px-3 py-1.5 rounded-full text-sm font-medium">${s}</span>`).join('');
+                document.getElementById('dailyLog').value = ''; btn.disabled = false; btn.textContent = '✨ Analyser ma journée'; loadHistory();
+            }, 1500);
+        }
+
+        function loadHistory() {
+            const container = document.getElementById('historyList');
+            if (dailyLogs.length === 0) { container.innerHTML = '<p class="text-gray-400 text-sm">Aucune entrée pour le moment.</p>'; return; }
+            container.innerHTML = dailyLogs.slice().reverse().map(log => `<div class="bg-gray-50 rounded-lg p-3"><div class="text-sm text-gray-500">${new Date(log.date).toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'})}</div><div class="mt-1">${log.content}</div>${log.skills ? `<div class="mt-2 flex gap-1 flex-wrap">${log.skills.map(s => `<span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">${s}</span>`).join('')}</div>` : ''}</div>`).join('');
+        }
+
+        function loadSkills() {
+            const allSkills = {}; dailyLogs.forEach(log => { if (log.skills) { log.skills.forEach(skill => { allSkills[skill] = (allSkills[skill] || 0) + 1; }); } });
+            const container = document.getElementById('allSkills'); const noSkills = document.getElementById('noSkills');
+            if (Object.keys(allSkills).length === 0) { container.innerHTML = ''; noSkills.classList.remove('hidden'); return; }
+            noSkills.classList.add('hidden');
+            container.innerHTML = Object.entries(allSkills).sort((a, b) => b[1] - a[1]).map(([skill, count]) => `<div class="flex items-center justify-between bg-gray-50 rounded-lg p-3"><span class="font-medium">${skill}</span><div class="flex items-center gap-2"><div class="w-32 bg-gray-200 rounded-full h-2.5"><div class="bg-green-600 h-2.5 rounded-full" style="width:${Math.min(count * 25, 100)}%"></div></div><span class="text-sm text-gray-500">${count} mention${count > 1 ? 's' : ''}</span></div></div>`).join('');
+        }
+
+        function generateReport() {
+            if (!stageProfile) return alert('Veuillez configurer votre profil.');
+            if (dailyLogs.length === 0) return alert('Veuillez remplir votre journal.');
+            const allSkills = {}; dailyLogs.forEach(log => { if (log.skills) log.skills.forEach(s => allSkills[s] = (allSkills[s] || 0) + 1); });
+            const report = `<h3 class="text-xl font-bold mb-2">Rapport de stage</h3><p class="text-gray-500 mb-4">Généré par Omnistage</p><div class="space-y-4"><div><h4 class="font-semibold">1. Présentation</h4><p>Entreprise : ${stageProfile.company}</p><p>Secteur : ${stageProfile.sector}</p><p>Poste : ${stageProfile.position}</p><p>Période : ${stageProfile.startDate} au ${stageProfile.endDate}</p></div><div><h4 class="font-semibold">2. Objectifs</h4><p>${stageProfile.objectives}</p></div><div><h4 class="font-semibold">3. Missions</h4><ul class="list-disc list-inside">${dailyLogs.map(log => `<li>${log.content.substring(0, 150)}...</li>`).join('')}</ul></div><div><h4 class="font-semibold">4. Compétences</h4><ul class="list-disc list-inside">${Object.entries(allSkills).map(([skill, count]) => `<li>${skill} (${count} fois)</li>`).join('')}</ul></div><div><h4 class="font-semibold">5. Conclusion</h4><p>Ce stage chez ${stageProfile.company} m'a permis de développer mes compétences en ${Object.keys(allSkills).slice(0, 3).join(', ')}.</p></div></div>`;
+            const reportDiv = document.getElementById('reportContent'); reportDiv.innerHTML = report; reportDiv.classList.remove('hidden');
+            document.getElementById('downloadBtn').classList.remove('hidden');
+        }
+
+        function downloadReport() {
+            const text = document.getElementById('reportContent').innerText;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob); const a = document.createElement('a');
+            a.href = url; a.download = 'rapport-de-stage.txt'; a.click(); URL.revokeObjectURL(url);
+        }
+
+        if (currentUser) { showApp(); }
+    </script>
+</body>
+</html>
